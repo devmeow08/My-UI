@@ -488,7 +488,7 @@ ToggleBtn.MouseButton1Click:Connect(function()
     print("✅ Toggle:", ToggleState and "ON" or "OFF")
 end)
 
--- Slider
+-- ✅ INAYOS NA SLIDER (Gumagana na nang maayos)
 local SliderContainer = Instance.new("Frame")
 SliderContainer.Size = UDim2.new(1, 0, 0, 36)
 SliderContainer.Position = UDim2.new(0, 0, 0, 200)
@@ -502,7 +502,8 @@ SliderCorner.Parent = SliderContainer
 
 local SliderLabel = Instance.new("TextLabel")
 SliderLabel.Size = UDim2.new(0, 45, 1, 0)
-SliderLabel.Position = UDim2.new(0, 12, 0, 0) SliderLabel.BackgroundTransparency = 1
+SliderLabel.Position = UDim2.new(0, 12, 0, 0)
+SliderLabel.BackgroundTransparency = 1
 SliderLabel.Text = "slider"
 SliderLabel.Font = Enum.Font.Gotham
 SliderLabel.TextColor3 = Colors.Text
@@ -520,12 +521,18 @@ SliderValueText.TextColor3 = Colors.Text
 SliderValueText.TextSize = 14
 SliderValueText.Parent = SliderContainer
 
-local SliderTrack = Instance.new("Frame")
-SliderTrack.Size = UDim2.new(0, 140, 0, 4)
-SliderTrack.Position = UDim2.new(0, 105, 0.5, -2)
-SliderTrack.BackgroundColor3 = Color3.new(1,1,1, 0.4)
+-- Mas malaki at madaling hawakan ang slider track
+local SliderTrack = Instance.new("TextButton") -- Ginawang TextButton para madaling madampian
+SliderTrack.Size = UDim2.new(0, 180, 0, 12)
+SliderTrack.Position = UDim2.new(0, 110, 0.5, -6)
+SliderTrack.BackgroundColor3 = Color3.new(1,1,1, 0.35)
 SliderTrack.BorderSizePixel = 0
+SliderTrack.AutoButtonColor = false
 SliderTrack.Parent = SliderContainer
+
+local SliderTrackCorner = Instance.new("UICorner")
+SliderTrackCorner.CornerRadius = UDim.new(1, 0)
+SliderTrackCorner.Parent = SliderTrack
 
 local SliderFill = Instance.new("Frame")
 SliderFill.Size = UDim2.new(0.5, 0, 1, 0)
@@ -533,20 +540,37 @@ SliderFill.BackgroundColor3 = Colors.SliderFill
 SliderFill.BorderSizePixel = 0
 SliderFill.Parent = SliderTrack
 
+local SliderFillCorner = Instance.new("UICorner")
+SliderFillCorner.CornerRadius = UDim.new(1, 0)
+SliderFillCorner.Parent = SliderFill
+
+-- Logic ng Slider
 local SliderDragging = false
 local function UpdateSlider(xPos)
-    local relX = math.clamp((xPos - SliderTrack.AbsolutePosition.X) / SliderTrack.AbsoluteSize.X, 0, 1)
+    local trackAbsPos = SliderTrack.AbsolutePosition.X
+    local trackAbsSize = SliderTrack.AbsoluteSize.X
+    local relX = math.clamp((xPos - trackAbsPos) / trackAbsSize, 0, 1)
     SliderFill.Size = UDim2.new(relX, 0, 1, 0)
     SliderValueText.Text = string.format("%d%%", math.floor(relX * 100))
 end
+
 SliderTrack.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then SliderDragging = true; UpdateSlider(input.Position.X) end
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        SliderDragging = true
+        UpdateSlider(input.Position.X)
+    end
 end)
-SliderTrack.InputChanged:Connect(function(input)
-    if SliderDragging and input.UserInputType == Enum.UserInputType.MouseMovement then UpdateSlider(input.Position.X) end
+
+UserInputService.InputChanged:Connect(function(input)
+    if SliderDragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        UpdateSlider(input.Position.X)
+    end
 end)
-SliderTrack.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then SliderDragging = false end
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        SliderDragging = false
+    end
 end)
 
 -- --- TAB 2 CONTENT ---
