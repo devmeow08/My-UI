@@ -29,7 +29,8 @@ local Colors = {
     Text        = Color3.new(1, 1, 1),
     ToggleOn    = Color3.fromRGB(0, 200, 80),
     ToggleOff   = Color3.fromRGB(120, 60, 150),
-    SliderFill  = Color3.fromRGB(80, 180, 255),
+    SliderBg    = Color3.new(1, 1, 1), -- White background line
+    SliderFill  = Color3.fromRGB(80, 180, 255), -- Blue filled line
     Profile     = Color3.fromRGB(0, 75, 180),
     Hover       = Color3.fromRGB(205, 105, 250)
 }
@@ -488,7 +489,7 @@ ToggleBtn.MouseButton1Click:Connect(function()
     print("✅ Toggle:", ToggleState and "ON" or "OFF")
 end)
 
--- ✅ INAYOS NA SLIDER (Gumagana na nang maayos)
+-- ✅ NEW SLIDER: Just a line style, fully working
 local SliderContainer = Instance.new("Frame")
 SliderContainer.Size = UDim2.new(1, 0, 0, 36)
 SliderContainer.Position = UDim2.new(0, 0, 0, 200)
@@ -512,8 +513,8 @@ SliderLabel.TextXAlignment = Enum.TextXAlignment.Left
 SliderLabel.Parent = SliderContainer
 
 local SliderValueText = Instance.new("TextLabel")
-SliderValueText.Size = UDim2.new(0, 30, 1, 0)
-SliderValueText.Position = UDim2.new(0, 65, 0, 0)
+SliderValueText.Size = UDim2.new(0, 35, 1, 0)
+SliderValueText.Position = UDim2.new(0, 70, 0, 0)
 SliderValueText.BackgroundTransparency = 1
 SliderValueText.Text = "50%"
 SliderValueText.Font = Enum.Font.Gotham
@@ -521,45 +522,58 @@ SliderValueText.TextColor3 = Colors.Text
 SliderValueText.TextSize = 14
 SliderValueText.Parent = SliderContainer
 
--- Mas malaki at madaling hawakan ang slider track
-local SliderTrack = Instance.new("TextButton") -- Ginawang TextButton para madaling madampian
-SliderTrack.Size = UDim2.new(0, 180, 0, 12)
-SliderTrack.Position = UDim2.new(0, 110, 0.5, -6)
-SliderTrack.BackgroundColor3 = Color3.new(1,1,1, 0.35)
+-- Slider: Simple thin line design
+local SliderTrack = Instance.new("TextButton")
+SliderTrack.Size = UDim2.new(0, 160, 0, 2) -- Only 2px height = just a line
+SliderTrack.Position = UDim2.new(0, 120, 0.5, -1)
+SliderTrack.BackgroundColor3 = Colors.SliderBg
+SliderTrack.BackgroundTransparency = 0.35
 SliderTrack.BorderSizePixel = 0
 SliderTrack.AutoButtonColor = false
 SliderTrack.Parent = SliderContainer
 
-local SliderTrackCorner = Instance.new("UICorner")
-SliderTrackCorner.CornerRadius = UDim.new(1, 0)
-SliderTrackCorner.Parent = SliderTrack
-
+-- Filled part of the line
 local SliderFill = Instance.new("Frame")
 SliderFill.Size = UDim2.new(0.5, 0, 1, 0)
 SliderFill.BackgroundColor3 = Colors.SliderFill
 SliderFill.BorderSizePixel = 0
 SliderFill.Parent = SliderTrack
 
-local SliderFillCorner = Instance.new("UICorner")
-SliderFillCorner.CornerRadius = UDim.new(1, 0)
-SliderFillCorner.Parent = SliderFill
+-- Handle (small dot on the line)
+local SliderHandle = Instance.new("Frame")
+SliderHandle.Size = UDim2.new(0, 8, 0, 8)
+SliderHandle.AnchorPoint = Vector2.new(0.5, 0.5)
+SliderHandle.Position = UDim2.new(0.5, 0, 0.5, 0)
+SliderHandle.BackgroundColor3 = Colors.SliderFill
+SliderHandle.BorderSizePixel = 0
+SliderHandle.ZIndex = 2
+SliderHandle.Parent = SliderTrack
 
--- Logic ng Slider
+local HandleCorner = Instance.new("UICorner")
+HandleCorner.CornerRadius = UDim.new(1, 0)
+HandleCorner.Parent = SliderHandle
+
+-- Slider logic
 local SliderDragging = false
 local function UpdateSlider(xPos)
-    local trackAbsPos = SliderTrack.AbsolutePosition.X
-    local trackAbsSize = SliderTrack.AbsoluteSize.X
-    local relX = math.clamp((xPos - trackAbsPos) / trackAbsSize, 0, 1)
-    SliderFill.Size = UDim2.new(relX, 0, 1, 0)
-    SliderValueText.Text = string.format("%d%%", math.floor(relX * 100))
+    local absPos = SliderTrack.AbsolutePosition.X
+    local absSize = SliderTrack.AbsoluteSize.X
+    local rel = math.clamp((xPos - absPos) / absSize, 0, 1)
+    SliderFill.Size = UDim2.new(rel, 0, 1, 0)
+    SliderHandle.Position = UDim2.new(rel, 0, 0.5, 0)
+    SliderValueText.Text = string.format("%d%%", math.floor(rel * 100))
 end
 
-SliderTrack.InputBegan:Connect(function(input)
+-- Detect click on track or handle
+local function StartDrag(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
         SliderDragging = true
         UpdateSlider(input.Position.X)
     end
-end)
+end
+
+SliderTrack.InputBegan:Connect(StartDrag)
+SliderHandle.InputBegan:Connect(StartDrag)
 
 UserInputService.InputChanged:Connect(function(input)
     if SliderDragging and input.UserInputType == Enum.UserInputType.MouseMovement then
